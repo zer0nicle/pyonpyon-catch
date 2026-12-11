@@ -50,6 +50,7 @@ class Game {
       breakMsg: document.getElementById('break-msg'),
       diffEasy: document.getElementById('diff-easy'),
       diffNormal: document.getElementById('diff-normal'),
+      diffHard: document.getElementById('diff-hard'),
       btnStart: document.getElementById('btn-start'),
       btnRetryCam: document.getElementById('btn-retry-camera'),
       btnBackTitle: document.getElementById('btn-back-title'),
@@ -64,6 +65,7 @@ class Game {
   _bindUi() {
     this.els.diffEasy.addEventListener('click', () => this._setDifficulty('easy'));
     this.els.diffNormal.addEventListener('click', () => this._setDifficulty('normal'));
+    this.els.diffHard.addEventListener('click', () => this._setDifficulty('hard'));
     this.els.btnStart.addEventListener('click', () => this.startFromTitle());
     this.els.btnRetryCam.addEventListener('click', () => this.startFromTitle());
     this.els.btnBackTitle.addEventListener('click', () => this.toTitle());
@@ -95,6 +97,7 @@ class Game {
     this.difficulty = diff;
     this.els.diffEasy.classList.toggle('selected', diff === 'easy');
     this.els.diffNormal.classList.toggle('selected', diff === 'normal');
+    this.els.diffHard.classList.toggle('selected', diff === 'hard');
   }
 
   _showScreen(name) {

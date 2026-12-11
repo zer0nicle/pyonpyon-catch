@@ -20,6 +20,18 @@ export const CONFIG = {
     spawnIntervalMul: 0.8,
   },
 
+  /**
+   * 「むずかしい」
+   * 落下速度・出現間隔はやさしいと同じ。
+   * 回復なし、障害物の大きさ 1.25 倍、無敵 1 秒、💩 のダメージ 5。
+   */
+  hard: {
+    obstacleSizeMul: 1.25,
+    invincibleMs: 1000,
+    poopDamage: 5,
+    allowHeal: false,
+  },
+
   /** 30秒ごとに段階アップ */
   stageIntervalSec: 30,
   maxStage: 8,
@@ -116,14 +128,36 @@ export const CONFIG = {
 
 export function getDifficultyParams(difficulty) {
   const base = CONFIG.easy;
+  const shared = {
+    obstacleSizeMul: 1,
+    invincibleMs: CONFIG.invincibleMs,
+    poopDamage: CONFIG.items.obstacleHuge.damage,
+    allowHeal: true,
+  };
+
   if (difficulty === 'normal') {
     return {
+      ...shared,
       spawnIntervalSec: base.spawnIntervalSec * CONFIG.normal.spawnIntervalMul,
       fallSpeedHeightPerSec: base.fallSpeedHeightPerSec * CONFIG.normal.fallSpeedMul,
       healSpawnRate: base.healSpawnRate,
     };
   }
-  return { ...base };
+
+  if (difficulty === 'hard') {
+    return {
+      ...shared,
+      spawnIntervalSec: base.spawnIntervalSec,
+      fallSpeedHeightPerSec: base.fallSpeedHeightPerSec,
+      healSpawnRate: 0,
+      obstacleSizeMul: CONFIG.hard.obstacleSizeMul,
+      invincibleMs: CONFIG.hard.invincibleMs,
+      poopDamage: CONFIG.hard.poopDamage,
+      allowHeal: CONFIG.hard.allowHeal,
+    };
+  }
+
+  return { ...shared, ...base };
 }
 
 export function getStageMul(stage) {

@@ -36,15 +36,18 @@ export class Spawner {
 
   _chooseType(hearts) {
     const params = getDifficultyParams(this.difficulty);
-    const healBoost = this._healBoost(hearts);
-    const healRate = Math.min(0.55, params.healSpawnRate + healBoost);
 
-    if (Math.random() < healRate) {
-      const healEntries = [
-        { key: 'heal', weight: CONFIG.items.heal.weight },
-        { key: 'healBig', weight: CONFIG.items.healBig.weight },
-      ];
-      return weightedPick(healEntries).key;
+    if (params.allowHeal) {
+      const healBoost = this._healBoost(hearts);
+      const healRate = Math.min(0.55, params.healSpawnRate + healBoost);
+
+      if (Math.random() < healRate) {
+        const healEntries = [
+          { key: 'heal', weight: CONFIG.items.heal.weight },
+          { key: 'healBig', weight: CONFIG.items.healBig.weight },
+        ];
+        return weightedPick(healEntries).key;
+      }
     }
 
     const obs = [
@@ -59,13 +62,14 @@ export class Spawner {
   spawnOne(width, height, hearts, stage) {
     const key = this._chooseType(hearts);
     const def = CONFIG.items[key];
-    const size = height * def.sizeFrac;
+    const params = getDifficultyParams(this.difficulty);
+    const sizeMul = def.kind === 'obstacle' ? params.obstacleSizeMul : 1;
+    const size = height * def.sizeFrac * sizeMul;
     const margin = size * 0.6;
     const x = margin + Math.random() * (width - margin * 2);
     const stageMul = getStageMul(stage);
-    const base = getDifficultyParams(this.difficulty);
     const speed =
-      height * base.fallSpeedHeightPerSec * def.speedMul * stageMul.fallSpeed;
+      height * params.fallSpeedHeightPerSec * def.speedMul * stageMul.fallSpeed;
 
     this.items.push({
       id: Math.random().toString(36).slice(2),
@@ -77,7 +81,7 @@ export class Spawner {
       size,
       r: (size / 2) * CONFIG.hitRadiusScale,
       vy: speed,
-      damage: def.damage || 0,
+      damage: key === 'obstacleHuge' ? params.poopDamage : def.damage || 0,
       heal: def.heal || 0,
       shatterCount: def.shatterCount || 10,
       dead: false,

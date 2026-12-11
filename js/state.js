@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js';
+import { CONFIG, getDifficultyParams } from './config.js';
 
 /** 体力・得点・無敵・休憩30分 */
 
@@ -52,7 +52,8 @@ export class GameState {
   hit(damage) {
     if (!this.alive || this.invincible || this.pausedForLost) return false;
     this.hearts = Math.max(0, this.hearts - damage);
-    this.invincibleUntil = performance.now() + CONFIG.invincibleMs;
+    const invincibleMs = getDifficultyParams(this.difficulty).invincibleMs;
+    this.invincibleUntil = performance.now() + invincibleMs;
     this.flashRedUntil = performance.now() + 180;
     if (this.hearts <= 0) {
       this.alive = false;
